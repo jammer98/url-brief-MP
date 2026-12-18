@@ -1,4 +1,5 @@
 import httpx
+import asyncio
 
 # we are making this is a class beacuse we need multiple request and making a function will be un-feasaible
 
@@ -16,7 +17,7 @@ class PageFetcher:
 
     async def fetch_one(self, url:str) -> tuple[str, int | None, str | None]:
         try:
-            resp = await self.client.get(url, follow_redirects=True)
+            resp = await self.client.get(url, follow_redirects=True) # same like http.get or http.post request in express (app.get or app.post etc)
             return (url, resp.status_code, resp.text)
         
         except httpx.TimeoutException:
@@ -24,4 +25,10 @@ class PageFetcher:
 
         except httpx.RequestError:
             return (url, None, None)
+
+    async def fetch_many(self, urls:list[str]) -> list[tuple[str, int | None, str | None]]:
+        tasks = [self.fetch_one(url) for url in urls]
+        return await asyncio.gather(*tasks)
+
+
 
